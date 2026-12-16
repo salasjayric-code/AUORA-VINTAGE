@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURORA VINTAGE | Sign Up</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background: #F6F1E9;
+    color: #30271F;
+    font-family: 'DM Sans', sans-serif;
+}
+
+nav {
+    padding: 24px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e4dacb;
+}
+
+.logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+}
+
+nav a, .login a {
+    color: #887966;
+    text-decoration: none;
+}
+
+.container {
+    min-height: calc(100vh - 80px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.photo {
+    background:
+    linear-gradient(#0002,#0006),
+    url('https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=1200&q=85') center/cover;
+    display: flex;
+    align-items: end;
+    padding: 50px;
+    color: white;
+}
+
+.photo h2 {
+    font: 48px 'Cormorant Garamond', serif;
+}
+
+.form-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 25px;
+}
+
+.form-box { width: 100%; max-width: 390px; }
+
+h1 {
+    font: 44px 'Cormorant Garamond', serif;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #887966;
+    font-size: 13px;
+    margin-bottom: 28px;
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 18px;
+    border: 1px solid #d8cbbb;
+    background: #FBF9F5;
+    outline: none;
+}
+
+input:focus { border-color: #A18A6B; }
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: 0;
+    background: #30271F;
+    color: white;
+    cursor: pointer;
+    letter-spacing: 2px;
+}
+
+button:hover { background: #A18A6B; }
+
+.google {
+    margin-top: 12px;
+    background: transparent;
+    border: 1px solid #d8cbbb;
+    color: #30271F;
+}
+
+#message {
+    font-size: 12px;
+    color: #9b3939;
+    margin-top: 15px;
+    text-align: center;
+}
+
+.login {
+    text-align: center;
+    font-size: 12px;
+    margin-top: 22px;
+    color: #887966;
+}
+
+@media(max-width:750px) {
+    .container { grid-template-columns: 1fr; }
+    .photo { min-height: 230px; }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">AURORA VINTAGE</div>
+    <a href="login.html">Sign In</a>
+</nav>
+
+<main class="container">
+
+    <section class="photo">
+        <h2>Rings with a Story.</h2>
+    </section>
+
+    <section class="form-area">
+        <div class="form-box">
+
+            <h1>Create Account</h1>
+            <p class="subtitle">Discover the beauty of timeless elegance.</p>
+
+            <form id="signupForm">
+
+                <label for="name">Full Name</label>
+                <input id="name" type="text" placeholder="Your full name" required>
+
+                <label for="email">Email Address</label>
+                <input id="email" type="email" placeholder="Your email" required>
+
+                <label for="password">Password</label>
+                <input id="password" type="password" placeholder="Create password" minlength="6" required>
+
+                <label for="confirmPassword">Confirm Password</label>
+                <input id="confirmPassword" type="password" placeholder="Confirm password" required>
+
+                <button id="signupButton" type="submit">CREATE ACCOUNT</button>
+
+            </form>
+
+            <button class="google" id="googleButton" type="button">
+                CONTINUE WITH GOOGLE
+            </button>
+
+            <p id="message" role="status"></p>
+
+            <p class="login">
+                Already have an account?
+                <a href="login.html">Sign In</a>
+            </p>
+
+        </div>
+    </section>
+
+</main>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
+  
