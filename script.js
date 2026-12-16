@@ -11,12 +11,12 @@ import {
 
 // FIREBASE CONFIG
 const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
+    apiKey: "AIzaSyBgw20S1v9fdNigBCTmNKZxGEyElcuRv30",
     authDomain: "atelier-vintage.firebaseapp.com",
     projectId: "atelier-vintage",
     storageBucket: "atelier-vintage.firebasestorage.app",
     messagingSenderId: "514378719746",
-    appId: "YOUR_APP_ID"
+    appId: "1:269744216598:web:5ebff8633b7511bcc87337"
 };
 
 // INITIALIZE
