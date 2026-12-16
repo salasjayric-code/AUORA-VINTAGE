@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurora Vintage | Account</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eee5d8;font-family:Georgia,serif;color:#49372a;padding:20px}
+.card{background:#fffaf3;width:100%;max-width:430px;padding:40px 30px;text-align:center;border:1px solid #c7ad87;box-shadow:0 12px 35px #49372a20}
+h1{letter-spacing:4px;font-size:27px}
+.tagline{color:#967653;font-style:italic;margin-bottom:30px}
+h2{font-weight:normal}
+input{display:block;width:100%;padding:14px;margin:14px 0;border:1px solid #d4c2a9;font-size:15px}
+button{width:100%;padding:14px;margin-top:12px;background:#75583c;color:white;border:0;cursor:pointer;letter-spacing:2px;font-family:Georgia}
+button:disabled{opacity:.6}
+.switch{margin-top:22px;font-size:14px}
+a{color:#916c42}
+#message{font-size:14px;margin-top:18px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>AURORA VINTAGE</h1>
+  <p class="tagline">Rings with a Story.</p>
+
+  <h2 id="formTitle">Create Your Account</h2>
+  <p id="description">Join us and discover timeless elegance.</p>
+
+  <form id="authForm">
+    <input id="email" type="email" placeholder="Email Address" autocomplete="email" required>
+    <input id="password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" autocomplete="new-password" required>
+    <button id="submitBtn" type="submit">CREATE ACCOUNT</button>
+  </form>
+
+  <p class="switch">
+    <span id="switchText">Already have an account?</span>
+    <a href="#" id="switchLink">Log In</a>
+  </p>
+
+  <p id="message" role="status" aria-live="polite"></p>
+  <a href="index.html">← Back to Homepage</a>
+</div>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
+
