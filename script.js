@@ -1,75 +1,130 @@
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import { initializeApp } from
+  "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 
 import {
-    getAuth,
-    createUserWithEmailAndPassword,
-    updateProfile,
-    GoogleAuthProvider,
-    signInWithPopup
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from
+  "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
-// FIREBASE CONFIG
 const firebaseConfig = {
-    apiKey: "AIzaSyBgw20S1v9fdNigBCTmNKZxGEyElcuRv30",
-    authDomain: "atelier-vintage.firebaseapp.com",
-    projectId: "atelier-vintage",
-    storageBucket: "atelier-vintage.firebasestorage.app",
-    messagingSenderId: "514378719746",
-    appId: "1:269744216598:web:5ebff8633b7511bcc87337"
+  apiKey: "AIzaSyBgw20S1v9fdNigBCTmNKZxGEyElcuRv30",
+  authDomain: "aurora-vintage.firebaseapp.com",
+  projectId: "aurora-vintage",
+  storageBucket: "aurora-vintage.firebasestorage.app",
+  messagingSenderId: "269744216598",
+  appId: "1:269744216598:web:142f2cf6907107a3c87337",
+  measurementId: "G-GWSFPDDLFK"
 };
 
-// INITIALIZE
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-const form = document.getElementById("signupForm");
-const message = document.getElementById("message");
-const signupButton = document.getElementById("signupButton");
+// SIGN UP AND LOGIN
+const form = document.getElementById("authForm");
 
-// EMAIL SIGN UP
-form.addEventListener("submit", async (event) => {
+if (form) {
+  let isSignup = true;
+
+  const title = document.getElementById("formTitle");
+  const description = document.getElementById("description");
+  const button = document.getElementById("submitBtn");
+  const switchText = document.getElementById("switchText");
+  const switchLink = document.getElementById("switchLink");
+  const message = document.getElementById("message");
+
+  switchLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    isSignup = !isSignup;
+
+    title.textContent = isSignup
+      ? "Create Your Account" : "Welcome Back";
+
+    description.textContent = isSignup
+      ? "Join us and discover timeless elegance."
+      : "Log in to your Aurora Vintage account.";
+
+    button.textContent = isSignup
+      ? "CREATE ACCOUNT" : "LOG IN";
+
+    switchText.textContent = isSignup
+      ? "Already have an account?" : "Don't have an account?";
+
+    switchLink.textContent = isSignup ? "Log In" : "Sign Up";
+    document.getElementById("password").autocomplete =
+      isSignup ? "new-password" : "current-password";
+
+    message.textContent = "";
+  });
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const name = document.getElementById("name").value.trim();
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
 
-    if (password !== confirmPassword) {
-        message.textContent = "Passwords do not match.";
-        return;
-    }
+    button.disabled = true;
+    message.textContent = "Please wait...";
 
     try {
-        signupButton.disabled = true;
-        signupButton.textContent = "CREATING ACCOUNT...";
+      if (isSignup) {
+        await createUserWithEmailAndPassword(auth, email, password);
+        message.textContent = "Account created! Welcome to Aurora Vintage.";
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+        message.textContent = "Login successful! Welcome back.";
+      }
 
-        const result = await createUserWithEmailAndPassword(
-            auth, email, password
-        );
-
-        await updateProfile(result.user, {
-            displayName: name
-        });
-
-        window.location.href = "collection.html";
+      setTimeout(() => {
+        window.location.href = "index.html";
+      }, 1200);
 
     } catch (error) {
-        message.textContent = error.message;
-        signupButton.disabled = false;
-        signupButton.textContent = "CREATE ACCOUNT";
+      const errors = {
+        "auth/email-already-in-use": "Email is already registered. Please log in.",
+        "auth/invalid-email": "Please enter a valid email.",
+        "auth/weak-password": "Password must be at least 6 characters.",
+        "auth/invalid-credential": "Incorrect email or password.",
+        "auth/too-many-requests": "Too many attempts. Try again later.",
+        "auth/operation-not-allowed": "Enable Email/Password in Firebase."
+      };
+
+      message.textContent =
+        errors[error.code] || "Error: " + error.message;
+
+      button.disabled = false;
     }
+  });
+}
+
+// SHOW ACCOUNT STATUS ON HOMEPAGE
+const accountStatus = document.getElementById("accountStatus");
+const logoutBtn = document.getElementById("logoutBtn");
+
+onAuthStateChanged(auth, (user) => {
+  if (accountStatus) {
+    accountStatus.textContent = user
+      ? "Logged in as: " + user.email
+      : "You are browsing as a guest.";
+  }
+
+  if (logoutBtn) {
+    logoutBtn.hidden = !user;
+  }
 });
 
-// GOOGLE SIGN IN
-document.getElementById("googleButton").addEventListener("click", async () => {
+// LOG OUT
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", async () => {
     try {
-        const provider = new GoogleAuthProvider();
-        await signInWithPopup(auth, provider);
-        window.location.href = "collection.html";
+      await signOut(auth);
+      alert("You have logged out successfully.");
     } catch (error) {
-        message.textContent = error.message;
+      alert("Unable to log out. Please try again.");
     }
-});
-  
+  });
+}
