@@ -168,13 +168,13 @@
         ? "Create Your Account"
         : "Welcome Back";
 
-      button.textContent = isSignup ? "SIGN UP" : "LOG IN";
+      button.textContent = isSignup ? "<a href="signup.html">SIGN UP</a>" : "LOG IN";
 
       switchText.textContent = isSignup
         ? "Already have an account?"
         : "Don't have an account?";
 
-      switchLink.textContent = isSignup ? "Log In" : "Sign Up";
+      switchLink.textContent = isSignup ? "Log In" : "<a href="signup.html">SIGN UP</a>";
       message.textContent = "";
     });
 
