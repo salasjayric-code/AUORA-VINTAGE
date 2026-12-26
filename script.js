@@ -11,9 +11,9 @@ import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
-// ========================================
+// =====================================
 // FIREBASE CONFIGURATION
-// ========================================
+// =====================================
 
 const firebaseConfig = {
   apiKey: "AIzaSyBgw20S1v9fdNigBCTmNKZxGEyElcuRv30",
@@ -25,31 +25,33 @@ const firebaseConfig = {
   measurementId: "G-GWSFPDDLFK"
 };
 
-// ========================================
+// =====================================
 // INITIALIZE FIREBASE
-// ========================================
+// =====================================
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
 const googleProvider = new GoogleAuthProvider();
+
 googleProvider.setCustomParameters({
   prompt: "select_account"
 });
 
-// ========================================
-// LANDING PAGE REDIRECT
-// ========================================
+// =====================================
+// WEBSITE REDIRECT
+// =====================================
 
-const LANDING_PAGE = "index.html";
+const LANDING_PAGE =
+  "https://sites.google.com/view/jayricsalas/home";
 
 function redirectToLanding() {
-  window.location.replace(LANDING_PAGE);
+  window.location.assign(LANDING_PAGE);
 }
 
-// ========================================
+// =====================================
 // HTML ELEMENTS
-// ========================================
+// =====================================
 
 const authForm = document.getElementById("authForm");
 const formTitle = document.getElementById("formTitle");
@@ -69,9 +71,9 @@ const logoutBtn = document.getElementById("logoutBtn");
 let isLogin = false;
 let isProcessing = false;
 
-// ========================================
-// DISPLAY MESSAGES
-// ========================================
+// =====================================
+// MESSAGE DISPLAY
+// =====================================
 
 function showMessage(text, type = "error") {
   if (!message) return;
@@ -81,9 +83,9 @@ function showMessage(text, type = "error") {
     type === "success" ? "#b99a65" : "#df806d";
 }
 
-// ========================================
-// FIREBASE ERROR HANDLING
-// ========================================
+// =====================================
+// ERROR HANDLING
+// =====================================
 
 function getFriendlyError(error) {
   const errors = {
@@ -100,7 +102,7 @@ function getFriendlyError(error) {
       "Google sign-in was cancelled.",
 
     "auth/invalid-credential":
-      "Invalid Google credentials. Check your Firebase settings.",
+      "Invalid credentials. Please check your Firebase settings.",
 
     "auth/email-already-in-use":
       "This email already has an account. Please sign in.",
@@ -109,13 +111,13 @@ function getFriendlyError(error) {
       "Please enter a valid email address.",
 
     "auth/weak-password":
-      "Password must contain at least 6 characters.",
+      "Your password must contain at least 6 characters.",
 
     "auth/user-not-found":
-      "No account found. Please create an account first.",
+      "No account found with this email.",
 
     "auth/wrong-password":
-      "Incorrect password. Please try again.",
+      "Incorrect password.",
 
     "auth/network-request-failed":
       "Network error. Check your internet connection."
@@ -125,9 +127,9 @@ function getFriendlyError(error) {
     `Authentication failed: ${error.code || error.message}`;
 }
 
-// ========================================
-// SIGNUP / LOGIN SWITCH
-// ========================================
+// =====================================
+// SIGNUP / LOGIN MODE
+// =====================================
 
 function updateMode() {
   if (formTitle) {
@@ -172,9 +174,9 @@ if (switchLink) {
   });
 }
 
-// ========================================
+// =====================================
 // EMAIL SIGNUP / SIGNIN
-// ========================================
+// =====================================
 
 if (authForm) {
   authForm.addEventListener("submit", async (event) => {
@@ -233,9 +235,9 @@ if (authForm) {
   });
 }
 
-// ========================================
+// =====================================
 // GOOGLE SIGNUP / SIGNIN
-// ========================================
+// =====================================
 
 if (googleBtn) {
   googleBtn.addEventListener("click", async () => {
@@ -256,8 +258,6 @@ if (googleBtn) {
         result.user.email
       );
 
-      showMessage("Welcome to ARNISADOR!", "success");
-
       redirectToLanding();
 
     } catch (error) {
@@ -276,9 +276,9 @@ if (googleBtn) {
   });
 }
 
-// ========================================
+// =====================================
 // AUTHENTICATION STATE
-// ========================================
+// =====================================
 
 onAuthStateChanged(auth, (user) => {
   if (accountStatus) {
@@ -292,15 +292,18 @@ onAuthStateChanged(auth, (user) => {
   }
 });
 
-// ========================================
+// =====================================
 // LOGOUT
-// ========================================
+// =====================================
 
 if (logoutBtn) {
   logoutBtn.addEventListener("click", async () => {
     try {
       await signOut(auth);
-      window.location.href = "signup.html";
+
+      window.location.assign(
+        "signup.html"
+      );
 
     } catch (error) {
       console.error("LOGOUT ERROR:", error);
@@ -309,8 +312,8 @@ if (logoutBtn) {
   });
 }
 
-// ========================================
-// INITIALIZE
-// ========================================
+// =====================================
+// START
+// =====================================
 
 updateMode();
