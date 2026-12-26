@@ -11,7 +11,10 @@ import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
+// ========================================
 // FIREBASE CONFIGURATION
+// ========================================
+
 const firebaseConfig = {
   apiKey: "AIzaSyBgw20S1v9fdNigBCTmNKZxGEyElcuRv30",
   authDomain: "aurora-vintage.firebaseapp.com",
@@ -22,17 +25,32 @@ const firebaseConfig = {
   measurementId: "G-GWSFPDDLFK"
 };
 
+// ========================================
 // INITIALIZE FIREBASE
+// ========================================
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-// GOOGLE AUTHENTICATION
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({
   prompt: "select_account"
 });
 
-// ELEMENTS
+// ========================================
+// LANDING PAGE REDIRECT
+// ========================================
+
+const LANDING_PAGE = "index.html";
+
+function redirectToLanding() {
+  window.location.replace(LANDING_PAGE);
+}
+
+// ========================================
+// HTML ELEMENTS
+// ========================================
+
 const authForm = document.getElementById("authForm");
 const formTitle = document.getElementById("formTitle");
 const description = document.getElementById("description");
@@ -51,7 +69,10 @@ const logoutBtn = document.getElementById("logoutBtn");
 let isLogin = false;
 let isProcessing = false;
 
-// MESSAGE
+// ========================================
+// DISPLAY MESSAGES
+// ========================================
+
 function showMessage(text, type = "error") {
   if (!message) return;
 
@@ -60,29 +81,42 @@ function showMessage(text, type = "error") {
     type === "success" ? "#b99a65" : "#df806d";
 }
 
-// FRIENDLY ERRORS
+// ========================================
+// FIREBASE ERROR HANDLING
+// ========================================
+
 function getFriendlyError(error) {
   const errors = {
     "auth/unauthorized-domain":
       "This domain is not authorized in Firebase.",
+
     "auth/operation-not-allowed":
       "Google sign-in is not enabled in Firebase.",
+
     "auth/popup-blocked":
       "Your browser blocked the Google sign-in popup.",
+
     "auth/popup-closed-by-user":
       "Google sign-in was cancelled.",
+
     "auth/invalid-credential":
-      "Google credentials are invalid. Check your Firebase Google provider settings.",
+      "Invalid Google credentials. Check your Firebase settings.",
+
     "auth/email-already-in-use":
       "This email already has an account. Please sign in.",
+
     "auth/invalid-email":
       "Please enter a valid email address.",
+
     "auth/weak-password":
       "Password must contain at least 6 characters.",
+
     "auth/user-not-found":
-      "No account found with this email.",
+      "No account found. Please create an account first.",
+
     "auth/wrong-password":
-      "Incorrect password.",
+      "Incorrect password. Please try again.",
+
     "auth/network-request-failed":
       "Network error. Check your internet connection."
   };
@@ -91,7 +125,10 @@ function getFriendlyError(error) {
     `Authentication failed: ${error.code || error.message}`;
 }
 
-// SWITCH SIGNUP / LOGIN
+// ========================================
+// SIGNUP / LOGIN SWITCH
+// ========================================
+
 function updateMode() {
   if (formTitle) {
     formTitle.innerHTML = isLogin
@@ -129,12 +166,16 @@ function updateMode() {
 if (switchLink) {
   switchLink.addEventListener("click", (event) => {
     event.preventDefault();
+
     isLogin = !isLogin;
     updateMode();
   });
 }
 
-// EMAIL AUTHENTICATION
+// ========================================
+// EMAIL SIGNUP / SIGNIN
+// ========================================
+
 if (authForm) {
   authForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -145,21 +186,35 @@ if (authForm) {
     const password = passwordInput?.value;
 
     if (!email || !password) {
-      showMessage("Please complete all fields.");
+      showMessage("Please complete all required fields.");
       return;
     }
 
     isProcessing = true;
-    submitBtn.disabled = true;
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "PLEASE WAIT...";
+    }
 
     try {
       if (isLogin) {
-        await signInWithEmailAndPassword(auth, email, password);
+        await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
       } else {
-        await createUserWithEmailAndPassword(auth, email, password);
+        await createUserWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
       }
 
-      window.location.href = "index.html";
+      showMessage("Welcome to ARNISADOR!", "success");
+
+      redirectToLanding();
 
     } catch (error) {
       console.error("EMAIL AUTH ERROR:", error);
@@ -167,29 +222,50 @@ if (authForm) {
 
     } finally {
       isProcessing = false;
-      if (submitBtn) submitBtn.disabled = false;
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = isLogin
+          ? "SIGN IN"
+          : "CREATE ACCOUNT";
+      }
     }
   });
 }
 
-// GOOGLE AUTHENTICATION
+// ========================================
+// GOOGLE SIGNUP / SIGNIN
+// ========================================
+
 if (googleBtn) {
   googleBtn.addEventListener("click", async () => {
     if (isProcessing) return;
 
     isProcessing = true;
     googleBtn.disabled = true;
-    googleBtn.textContent = "CONNECTING...";
+    googleBtn.textContent = "CONNECTING TO GOOGLE...";
 
     try {
-      const result = await signInWithPopup(auth, googleProvider);
+      const result = await signInWithPopup(
+        auth,
+        googleProvider
+      );
 
-      console.log("GOOGLE SIGN-IN SUCCESS:", result.user.email);
+      console.log(
+        "GOOGLE SIGN-IN SUCCESS:",
+        result.user.email
+      );
 
-      window.location.href = "index.html";
+      showMessage("Welcome to ARNISADOR!", "success");
+
+      redirectToLanding();
 
     } catch (error) {
-      console.error("GOOGLE SIGN-IN ERROR:", error.code, error.message);
+      console.error("GOOGLE SIGN-IN ERROR:", {
+        code: error.code,
+        message: error.message
+      });
+
       showMessage(getFriendlyError(error));
 
     } finally {
@@ -200,7 +276,10 @@ if (googleBtn) {
   });
 }
 
+// ========================================
 // AUTHENTICATION STATE
+// ========================================
+
 onAuthStateChanged(auth, (user) => {
   if (accountStatus) {
     accountStatus.textContent = user
@@ -213,17 +292,25 @@ onAuthStateChanged(auth, (user) => {
   }
 });
 
+// ========================================
 // LOGOUT
+// ========================================
+
 if (logoutBtn) {
   logoutBtn.addEventListener("click", async () => {
     try {
       await signOut(auth);
       window.location.href = "signup.html";
+
     } catch (error) {
       console.error("LOGOUT ERROR:", error);
       alert("Unable to sign out. Please try again.");
     }
   });
 }
+
+// ========================================
+// INITIALIZE
+// ========================================
 
 updateMode();
