@@ -39,15 +39,13 @@ a {
   color:inherit;
 }
 
-/* MAIN LAYOUT */
-
 .page {
   min-height:100vh;
   display:grid;
   grid-template-columns:1fr 1fr;
 }
 
-/* LEFT BRAND PANEL */
+/* BRAND PANEL */
 
 .brand-panel {
   position:relative;
@@ -151,7 +149,7 @@ a {
   letter-spacing:2px;
 }
 
-/* RIGHT SIGNUP PANEL */
+/* FORM PANEL */
 
 .form-panel {
   min-height:100vh;
@@ -168,7 +166,7 @@ a {
 
 .back-link {
   display:inline-block;
-  margin-bottom:55px;
+  margin-bottom:45px;
   color:var(--muted);
   font-size:10px;
   letter-spacing:1.5px;
@@ -181,7 +179,7 @@ a {
 }
 
 .form-heading {
-  margin-bottom:30px;
+  margin-bottom:28px;
 }
 
 .form-heading .eyebrow {
@@ -207,10 +205,10 @@ a {
   line-height:1.8;
 }
 
-/* FORM */
+/* INPUTS */
 
 .field {
-  margin-bottom:19px;
+  margin-bottom:18px;
   text-align:left;
 }
 
@@ -245,7 +243,7 @@ a {
   color:#77736b;
 }
 
-/* BUTTON */
+/* PRIMARY BUTTON */
 
 .submit-btn {
   width:100%;
@@ -267,16 +265,67 @@ a {
   transform:translateY(-2px);
 }
 
-.submit-btn:disabled {
+.submit-btn:disabled,
+.google-btn:disabled {
   opacity:.6;
   cursor:wait;
   transform:none;
 }
 
+/* DIVIDER */
+
+.divider {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin:25px 0;
+  color:#77736b;
+  font-size:9px;
+  letter-spacing:2px;
+}
+
+.divider::before,
+.divider::after {
+  content:"";
+  height:1px;
+  flex:1;
+  background:var(--line);
+}
+
+/* GOOGLE BUTTON */
+
+.google-btn {
+  width:100%;
+  min-height:53px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:13px;
+  background:transparent;
+  border:1px solid rgba(238,234,224,.2);
+  color:var(--ivory);
+  font-family:'DM Sans',sans-serif;
+  font-size:10px;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.google-btn:hover {
+  border-color:var(--bronze);
+  background:rgba(180,154,112,.06);
+}
+
+.google-icon {
+  width:17px;
+  height:17px;
+}
+
 /* SWITCH */
 
 .switch {
-  margin-top:26px;
+  margin-top:25px;
   color:var(--muted);
   font-size:11px;
   text-align:center;
@@ -305,7 +354,7 @@ a {
 }
 
 .form-footer {
-  margin-top:42px;
+  margin-top:35px;
   padding-top:20px;
   border-top:1px solid var(--line);
   color:#77736b;
@@ -314,7 +363,7 @@ a {
   text-align:center;
 }
 
-/* RESPONSIVE */
+/* MOBILE */
 
 @media(max-width:850px) {
   .page {
@@ -355,7 +404,7 @@ a {
   }
 
   .back-link {
-    margin-bottom:40px;
+    margin-bottom:35px;
   }
 }
 
@@ -379,8 +428,6 @@ a {
 
 <div class="page">
 
-  <!-- BRAND PANEL -->
-
   <section class="brand-panel">
 
     <a href="index.html" class="logo">
@@ -389,7 +436,6 @@ a {
     </a>
 
     <div class="brand-content">
-
       <div class="eyebrow">FILIPINO MARTIAL ARTS</div>
 
       <h1>
@@ -403,7 +449,6 @@ a {
         Inspired by the enduring spirit of Arnis, Eskrima,
         and Kali.
       </p>
-
     </div>
 
     <div class="brand-bottom">
@@ -412,8 +457,6 @@ a {
     </div>
 
   </section>
-
-  <!-- ACCOUNT PANEL -->
 
   <section class="form-panel">
 
@@ -424,7 +467,6 @@ a {
       </a>
 
       <div class="form-heading">
-
         <div class="eyebrow">JOIN THE LEGACY</div>
 
         <h2 id="formTitle">
@@ -435,7 +477,6 @@ a {
           Become part of a community that honors the art,
           discipline, and heritage of Filipino Martial Arts.
         </p>
-
       </div>
 
       <form id="authForm">
@@ -468,6 +509,20 @@ a {
         </button>
 
       </form>
+
+      <div class="divider">OR CONTINUE WITH</div>
+
+      <button class="google-btn" id="googleBtn" type="button">
+
+        <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.72 7.18l7.26 5.63c4.24-3.91 7.5-9.65 7.5-17.28z"/>
+          <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.78l-7.26-5.63c-2.02 1.35-4.61 2.15-8.65 2.15-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+
+        CONTINUE WITH GOOGLE
+      </button>
 
       <p class="switch">
         <span id="switchText">Already have an account?</span>
