@@ -7,253 +7,223 @@ import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
-  onAuthStateChanged,
-  signOut
+  signOut,
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
-/* =====================================
-   FIREBASE CONFIGURATION
-   Replace with ARNISADOR Firebase config
-===================================== */
-
+// FIREBASE CONFIGURATION
 const firebaseConfig = {
-  apiKey: "YOUR_ARNISADOR_API_KEY",
-  authDomain: "YOUR_ARNISADOR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_ARNISADOR_PROJECT",
-  storageBucket: "YOUR_ARNISADOR_PROJECT.firebasestorage.app",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyBgw20S1v9fdNigBCTmNKZxGEyElcuRv30",
+  authDomain: "aurora-vintage.firebaseapp.com",
+  projectId: "aurora-vintage",
+  storageBucket: "aurora-vintage.firebasestorage.app",
+  messagingSenderId: "269744216598",
+  appId: "1:269744216598:web:142f2cf6907107a3c87337",
+  measurementId: "G-GWSFPDDLFK"
 };
 
-/* INITIALIZE FIREBASE */
-
+// INITIALIZE FIREBASE
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+
+// GOOGLE AUTHENTICATION
 const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({
+  prompt: "select_account"
+});
 
-/* =====================================
-   SIGN UP AND LOGIN
-===================================== */
+// ELEMENTS
+const authForm = document.getElementById("authForm");
+const formTitle = document.getElementById("formTitle");
+const description = document.getElementById("description");
+const submitBtn = document.getElementById("submitBtn");
+const switchText = document.getElementById("switchText");
+const switchLink = document.getElementById("switchLink");
+const message = document.getElementById("message");
 
-const form = document.getElementById("authForm");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const googleBtn = document.getElementById("googleBtn");
 
-if (form) {
-  let isSignup = true;
+const accountStatus = document.getElementById("accountStatus");
+const logoutBtn = document.getElementById("logoutBtn");
 
-  const title = document.getElementById("formTitle");
-  const description = document.getElementById("description");
-  const button = document.getElementById("submitBtn");
-  const switchText = document.getElementById("switchText");
-  const switchLink = document.getElementById("switchLink");
-  const message = document.getElementById("message");
-  const password = document.getElementById("password");
+let isLogin = false;
+let isProcessing = false;
 
-  /* SWITCH BETWEEN SIGN UP AND LOGIN */
+// MESSAGE
+function showMessage(text, type = "error") {
+  if (!message) return;
 
+  message.textContent = text;
+  message.style.color =
+    type === "success" ? "#b99a65" : "#df806d";
+}
+
+// FRIENDLY ERRORS
+function getFriendlyError(error) {
+  const errors = {
+    "auth/unauthorized-domain":
+      "This domain is not authorized in Firebase.",
+    "auth/operation-not-allowed":
+      "Google sign-in is not enabled in Firebase.",
+    "auth/popup-blocked":
+      "Your browser blocked the Google sign-in popup.",
+    "auth/popup-closed-by-user":
+      "Google sign-in was cancelled.",
+    "auth/invalid-credential":
+      "Google credentials are invalid. Check your Firebase Google provider settings.",
+    "auth/email-already-in-use":
+      "This email already has an account. Please sign in.",
+    "auth/invalid-email":
+      "Please enter a valid email address.",
+    "auth/weak-password":
+      "Password must contain at least 6 characters.",
+    "auth/user-not-found":
+      "No account found with this email.",
+    "auth/wrong-password":
+      "Incorrect password.",
+    "auth/network-request-failed":
+      "Network error. Check your internet connection."
+  };
+
+  return errors[error.code] ||
+    `Authentication failed: ${error.code || error.message}`;
+}
+
+// SWITCH SIGNUP / LOGIN
+function updateMode() {
+  if (formTitle) {
+    formTitle.innerHTML = isLogin
+      ? "WELCOME <em>BACK</em>"
+      : "JOIN THE <em>LEGACY</em>";
+  }
+
+  if (description) {
+    description.textContent = isLogin
+      ? "Sign in to continue your journey."
+      : "Create your account and become part of the Arnisador community.";
+  }
+
+  if (switchText) {
+    switchText.textContent = isLogin
+      ? "Don't have an account?"
+      : "Already have an account?";
+  }
+
+  if (switchLink) {
+    switchLink.textContent = isLogin
+      ? "Create Account"
+      : "Sign In";
+  }
+
+  if (submitBtn) {
+    submitBtn.textContent = isLogin
+      ? "SIGN IN"
+      : "CREATE ACCOUNT";
+  }
+
+  showMessage("");
+}
+
+if (switchLink) {
   switchLink.addEventListener("click", (event) => {
     event.preventDefault();
-
-    isSignup = !isSignup;
-
-    title.innerHTML = isSignup
-      ? "Create your <em>account.</em>"
-      : "Welcome <em>back.</em>";
-
-    description.textContent = isSignup
-      ? "Become part of a community that honors the art, discipline, and heritage of Filipino Martial Arts."
-      : "Sign in and continue your ARNISADOR journey.";
-
-    button.textContent = isSignup
-      ? "CREATE ACCOUNT →"
-      : "SIGN IN →";
-
-    switchText.textContent = isSignup
-      ? "Already have an account?"
-      : "Don't have an account?";
-
-    switchLink.textContent = isSignup
-      ? "LOG IN"
-      : "SIGN UP";
-
-    password.autocomplete = isSignup
-      ? "new-password"
-      : "current-password";
-
-    message.textContent = "";
+    isLogin = !isLogin;
+    updateMode();
   });
+}
 
-  /* EMAIL AUTHENTICATION */
-
-  form.addEventListener("submit", async (event) => {
+// EMAIL AUTHENTICATION
+if (authForm) {
+  authForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const email = document.getElementById("email").value.trim();
-    const pass = password.value;
+    if (isProcessing) return;
 
-    button.disabled = true;
-    button.textContent = "PLEASE WAIT...";
-    message.textContent = "";
+    const email = emailInput?.value.trim();
+    const password = passwordInput?.value;
+
+    if (!email || !password) {
+      showMessage("Please complete all fields.");
+      return;
+    }
+
+    isProcessing = true;
+    submitBtn.disabled = true;
 
     try {
-      if (isSignup) {
-        await createUserWithEmailAndPassword(
-          auth,
-          email,
-          pass
-        );
-
-        message.textContent =
-          "Account created successfully! Welcome to ARNISADOR.";
-
+      if (isLogin) {
+        await signInWithEmailAndPassword(auth, email, password);
       } else {
-        await signInWithEmailAndPassword(
-          auth,
-          email,
-          pass
-        );
-
-        message.textContent =
-          "Login successful! Welcome back.";
+        await createUserWithEmailAndPassword(auth, email, password);
       }
 
-      setTimeout(() => {
-        window.location.href = "index.html";
-      }, 1200);
+      window.location.href = "index.html";
 
     } catch (error) {
+      console.error("EMAIL AUTH ERROR:", error);
+      showMessage(getFriendlyError(error));
 
-      const errors = {
-        "auth/email-already-in-use":
-          "This email is already registered. Please log in.",
-
-        "auth/invalid-email":
-          "Please enter a valid email address.",
-
-        "auth/weak-password":
-          "Password must be at least 6 characters.",
-
-        "auth/invalid-credential":
-          "Incorrect email or password.",
-
-        "auth/too-many-requests":
-          "Too many attempts. Please try again later.",
-
-        "auth/operation-not-allowed":
-          "Enable Email/Password in Firebase Authentication.",
-
-        "auth/unauthorized-domain":
-          "This domain is not authorized in Firebase."
-      };
-
-      message.textContent =
-        errors[error.code] || "Something went wrong. Please try again.";
-
-      button.disabled = false;
-      button.textContent = isSignup
-        ? "CREATE ACCOUNT →"
-        : "SIGN IN →";
+    } finally {
+      isProcessing = false;
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 }
 
-/* =====================================
-   GOOGLE SIGN UP / LOGIN
-===================================== */
-
-const googleBtn = document.getElementById("googleBtn");
-
+// GOOGLE AUTHENTICATION
 if (googleBtn) {
-
   googleBtn.addEventListener("click", async () => {
+    if (isProcessing) return;
 
-    const message = document.getElementById("message");
-
+    isProcessing = true;
     googleBtn.disabled = true;
-    googleBtn.textContent = "CONNECTING TO GOOGLE...";
-    message.textContent = "";
+    googleBtn.textContent = "CONNECTING...";
 
     try {
+      const result = await signInWithPopup(auth, googleProvider);
 
-      const result = await signInWithPopup(
-        auth,
-        googleProvider
-      );
+      console.log("GOOGLE SIGN-IN SUCCESS:", result.user.email);
 
-      message.textContent =
-        `Welcome to ARNISADOR, ${result.user.displayName || "Member"}!`;
-
-      setTimeout(() => {
-        window.location.href = "index.html";
-      }, 1200);
+      window.location.href = "index.html";
 
     } catch (error) {
+      console.error("GOOGLE SIGN-IN ERROR:", error.code, error.message);
+      showMessage(getFriendlyError(error));
 
-      const errors = {
-        "auth/popup-closed-by-user":
-          "Google sign-in was cancelled.",
-
-        "auth/popup-blocked":
-          "Your browser blocked the Google sign-in window.",
-
-        "auth/unauthorized-domain":
-          "Authorize this website domain in Firebase.",
-
-        "auth/account-exists-with-different-credential":
-          "An account already exists with this email using another sign-in method.",
-
-        "auth/operation-not-allowed":
-          "Enable Google in Firebase Authentication."
-      };
-
-      message.textContent =
-        errors[error.code] || "Google sign-in failed. Please try again.";
-
+    } finally {
+      isProcessing = false;
       googleBtn.disabled = false;
       googleBtn.textContent = "CONTINUE WITH GOOGLE";
     }
   });
 }
 
-/* =====================================
-   HOMEPAGE ACCOUNT STATUS
-===================================== */
-
-const accountStatus = document.getElementById("accountStatus");
-const logoutBtn = document.getElementById("logoutBtn");
-
+// AUTHENTICATION STATE
 onAuthStateChanged(auth, (user) => {
-
   if (accountStatus) {
     accountStatus.textContent = user
-      ? "Logged in as: " + user.email
-      : "You are browsing as a guest.";
+      ? `SIGNED IN AS ${user.email}`
+      : "NOT SIGNED IN";
   }
 
   if (logoutBtn) {
     logoutBtn.hidden = !user;
   }
-
 });
 
-/* =====================================
-   LOG OUT
-===================================== */
-
+// LOGOUT
 if (logoutBtn) {
-
   logoutBtn.addEventListener("click", async () => {
-
     try {
-
       await signOut(auth);
-      alert("You have logged out successfully.");
-
+      window.location.href = "signup.html";
     } catch (error) {
-
-      alert("Unable to log out. Please try again.");
-
+      console.error("LOGOUT ERROR:", error);
+      alert("Unable to sign out. Please try again.");
     }
-
   });
-
 }
+
+updateMode();
